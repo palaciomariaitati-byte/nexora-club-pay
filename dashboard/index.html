@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Master Control & DJ Gamification — Nexora Club</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800;900&family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #050913;
+      --card: #0d1527;
+      --border: rgba(30, 58, 102, 0.6);
+      --gold: #e4a834;
+      --purple: #a855f7;
+      --cyan: #06b6d4;
+      --emerald: #10b981;
+      --rose: #f43f5e;
+    }
+    * { margin:0; padding:0; box-sizing:border-box; font-family:'Inter', sans-serif; }
+    body { background: var(--bg); color: #fff; min-height: 100vh; padding: 24px 20px; }
+    
+    .top-bar { max-width: 1200px; margin: 0 auto 24px; display: flex; justify-content: space-between; align-items: center; }
+    .brand { font-family: 'Outfit', sans-serif; font-size: 22px; font-weight: 900; }
+    .brand span { color: var(--gold); }
+
+    .main-wrap { max-width: 1200px; margin: 0 auto; display: flex; flex-direction: column; gap: 24px; }
+
+    /* STATS ROW */
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+    .stat-card { background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 20px; }
+    .stat-label { font-size: 11px; font-weight: 800; color: #94a3b8; text-transform: uppercase; letter-spacing: 1px; }
+    .stat-val { font-family: 'Outfit', sans-serif; font-size: 32px; font-weight: 900; color: #fff; margin-top: 4px; }
+
+    /* DJ GAMIFICATION BOX */
+    .dj-box {
+      background: radial-gradient(circle at 10% 20%, rgba(168,85,247,0.25), transparent 45%),
+                  radial-gradient(circle at 90% 80%, rgba(228,168,52,0.2), transparent 45%),
+                  linear-gradient(135deg, #121026 0%, #090e1a 100%);
+      border: 1px solid var(--purple);
+      border-radius: 24px;
+      padding: 28px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.6), 0 0 30px rgba(168,85,247,0.25);
+    }
+    .dj-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+    .dj-title { font-family: 'Outfit', sans-serif; font-size: 22px; font-weight: 900; color: #fff; display: flex; align-items: center; gap: 10px; }
+    
+    .dj-controls { display: grid; grid-template-columns: 1fr 1fr auto; gap: 14px; align-items: flex-end; }
+    .dj-input { width: 100%; background: rgba(0,0,0,0.5); border: 1px solid var(--border); border-radius: 14px; padding: 12px 16px; color: #fff; font-size: 13px; outline: none; }
+    .dj-input:focus { border-color: var(--purple); }
+
+    .btn-giveaway {
+      background: linear-gradient(135deg, var(--purple), #ec4899);
+      color: #fff;
+      font-family: 'Outfit', sans-serif;
+      font-size: 14px;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      padding: 14px 28px;
+      border-radius: 14px;
+      border: none;
+      cursor: pointer;
+      box-shadow: 0 10px 25px rgba(168,85,247,0.4);
+      transition: all 0.2s;
+      white-space: nowrap;
+    }
+    .btn-giveaway:hover { transform: scale(1.03); filter: brightness(1.1); }
+
+    /* TABLA DE AUDITORIA */
+    .table-card { background: var(--card); border: 1px solid var(--border); border-radius: 20px; overflow: hidden; }
+    table { width: 100%; border-collapse: collapse; text-align: left; }
+    th { background: rgba(0,0,0,0.4); color: #94a3b8; font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; padding: 16px 20px; border-bottom: 1px solid var(--border); }
+    td { padding: 16px 20px; border-bottom: 1px solid rgba(255,255,255,0.05); font-size: 13px; }
+    tr:last-child td { border-bottom: none; }
+  </style>
+</head>
+<body>
+
+  <div class="top-bar">
+    <div class="brand">NEXORA <span>MASTER DJ & CONTROL</span></div>
+    <div style="display:flex; gap:10px;">
+      <a href="../pos/index.html" style="text-decoration:none; padding:8px 16px; border-radius:12px; background:rgba(255,255,255,0.05); color:#fff; font-size:12px; font-weight:700; border:1px solid var(--border);">🍸 Abrir POS</a>
+      <a href="../stock_nora/index.html" style="text-decoration:none; padding:8px 16px; border-radius:12px; background:rgba(16,185,129,0.15); color:var(--emerald); font-size:12px; font-weight:700; border:1px solid var(--emerald);">🎙️ Nora Stock</a>
+    </div>
+  </div>
+
+  <div class="main-wrap">
+    
+    <!-- STATS -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">Recaudación Total Noche</div>
+        <div class="stat-val" style="color:var(--emerald);">$1.450.000</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Ventas Barra Boliche</div>
+        <div class="stat-val">$980.000</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Ventas Carribar Exterior</div>
+        <div class="stat-val" style="color:var(--gold);">$470.000</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Wallets Activas Presentes</div>
+        <div class="stat-val" style="color:var(--cyan);">340 Clientes</div>
+      </div>
+    </div>
+
+    <!-- DJ LIVE GAMIFICATION & PREMIOS EN PANTALLA -->
+    <div class="dj-box">
+      <div class="dj-head">
+        <div class="dj-title">
+          <span>🎧</span>
+          <span>Control DJ & Premios en Pantalla Gigante</span>
+        </div>
+        <span style="font-size:11px; font-weight:800; padding:4px 12px; border-radius:999px; background:rgba(168,85,247,0.3); color:#e9d5ff;">
+          SINCRONIZADO EN TIEMPO REAL
+        </span>
+      </div>
+
+      <p style="font-size:13px; color:#cbd5e1; margin-bottom:18px;">
+        Acreditá saldo de regalo directamente al celular del cliente ganador de sorteos, rondas de baile o metas de consumo.
+      </p>
+
+      <div class="dj-controls">
+        <div>
+          <label style="display:block; font-size:11px; font-weight:800; color:#cbd5e1; margin-bottom:6px;">ID del Cliente Ganador</label>
+          <input type="text" id="dj-client-id" class="dj-input" placeholder="#7821" value="#7821">
+        </div>
+        <div>
+          <label style="display:block; font-size:11px; font-weight:800; color:#cbd5e1; margin-bottom:6px;">Monto del Premio ($ ARS)</label>
+          <input type="number" id="dj-premio-monto" class="dj-input" value="5000">
+        </div>
+        <button class="btn-giveaway" onclick="otorgarPremioDJ()">
+          🎉 ACREDITAR PREMIO AHORA
+        </button>
+      </div>
+    </div>
+
+    <!-- AUDITORIA DE CLIENTES -->
+    <div class="table-card">
+      <div style="padding:18px 20px; font-family:'Outfit',sans-serif; font-size:16px; font-weight:900; border-bottom:1px solid var(--border);">
+        Wallets Activas en el Boliche & Carribar
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>ID Wallet</th>
+            <th>Cliente</th>
+            <th>Saldo Actual</th>
+            <th>Último Consumo</th>
+            <th>Sector</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong style="color:var(--gold);">#7821</strong></td>
+            <td>Lucas Benítez</td>
+            <td><span style="font-family:'JetBrains Mono',monospace; font-weight:800; color:var(--emerald);">$15.000</span></td>
+            <td>Carribar: 1x Hamburguesa Completa</td>
+            <td>Carribar Exterior</td>
+          </tr>
+          <tr>
+            <td><strong style="color:var(--gold);">#8914</strong></td>
+            <td>Martina Gómez</td>
+            <td><span style="font-family:'JetBrains Mono',monospace; font-weight:800; color:var(--emerald);">$8.500</span></td>
+            <td>Barra: 2x Gin Tonic</td>
+            <td>Barra VIP</td>
+          </tr>
+          <tr>
+            <td><strong style="color:var(--gold);">#6021</strong></td>
+            <td>Rodrigo Silva</td>
+            <td><span style="font-family:'JetBrains Mono',monospace; font-weight:800; color:var(--emerald);">$3.200</span></td>
+            <td>Barra: 1x Cerveza Tirada</td>
+            <td>Barra Central</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+  </div>
+
+  <script>
+    function otorgarPremioDJ() {
+      const idRaw = document.getElementById('dj-client-id').value.trim();
+      const monto = Number(document.getElementById('dj-premio-monto').value);
+
+      if (monto <= 0) return;
+
+      const WALLET_KEY = 'nexora_club_wallet_v1';
+      let wallet = { saldo: 15000, nombre: 'Lucas Benítez', historial: [] };
+      const stored = localStorage.getItem(WALLET_KEY);
+      if (stored) {
+        try { wallet = JSON.parse(stored); } catch(e){}
+      }
+
+      wallet.saldo += monto;
+      wallet.historial.unshift({
+        desc: '🎉 ¡Premio DJ por Meta de Baile en Vivo!',
+        time: 'Recién',
+        monto: monto,
+        positivo: true
+      });
+      localStorage.setItem(WALLET_KEY, JSON.stringify(wallet));
+
+      alert('🎉 ¡Premio de $' + monto.toLocaleString('es-AR') + ' acreditado con éxito en la Wallet ' + idRaw + ' (' + wallet.nombre + ')!');
+    }
+  </script>
+</body>
+</html>

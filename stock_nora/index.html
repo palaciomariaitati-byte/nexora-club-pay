@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nora IA Stock — Carga de Mercadería por Voz</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800;900&family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #060a12;
+      --card: #0d1527;
+      --border: rgba(30, 58, 102, 0.6);
+      --emerald: #10b981;
+      --emerald-glow: rgba(16, 185, 129, 0.35);
+      --gold: #e4a834;
+      --rose: #f43f5e;
+    }
+    * { margin:0; padding:0; box-sizing:border-box; font-family:'Inter', sans-serif; }
+    body { background: var(--bg); color: #fff; min-height: 100vh; padding: 24px 20px; display: flex; flex-direction: column; align-items: center; }
+    
+    .container { max-width: 900px; width: 100%; display: flex; flex-direction: column; gap: 20px; }
+
+    .header { display: flex; justify-content: space-between; align-items: center; }
+    .brand { font-family: 'Outfit', sans-serif; font-size: 22px; font-weight: 900; }
+    .brand span { color: var(--emerald); }
+
+    /* NORA VOICE HERO BOX */
+    .nora-box {
+      background: radial-gradient(circle at 80% 20%, rgba(16,185,129,0.2), transparent 45%),
+                  linear-gradient(135deg, #0f1e28 0%, #09121a 100%);
+      border: 1px solid var(--emerald);
+      border-radius: 28px;
+      padding: 32px 24px;
+      text-align: center;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.6), 0 0 30px var(--emerald-glow);
+    }
+    .nora-avatar { width: 70px; height: 70px; border-radius: 22px; background: rgba(16,185,129,0.2); border: 2px solid var(--emerald); display: flex; align-items: center; justify-content: center; font-size: 36px; margin: 0 auto 16px; }
+    .nora-title { font-family: 'Outfit', sans-serif; font-size: 24px; font-weight: 900; }
+    .nora-desc { font-size: 13px; color: #94a3b8; max-width: 580px; margin: 6px auto 20px; line-height: 1.6; }
+
+    .btn-mic {
+      background: linear-gradient(135deg, var(--emerald), #059669);
+      color: #000;
+      font-family: 'Outfit', sans-serif;
+      font-size: 15px;
+      font-weight: 900;
+      padding: 16px 36px;
+      border-radius: 999px;
+      border: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 10px 25px rgba(16,185,129,0.4);
+      transition: all 0.2s;
+    }
+    .btn-mic:hover { transform: scale(1.04); filter: brightness(1.1); }
+    .btn-mic.recording { background: var(--rose); color: #fff; animation: pulseRed 1s infinite; }
+    @keyframes pulseRed { 0% { box-shadow: 0 0 0 0 rgba(244,63,94,0.7); } 70% { box-shadow: 0 0 0 15px rgba(244,63,94,0); } 100% { box-shadow: 0 0 0 0 rgba(244,63,94,0); } }
+
+    .transcript-box { background: rgba(0,0,0,0.5); border: 1px solid var(--border); border-radius: 16px; padding: 14px 18px; margin-top: 20px; font-size: 13px; color: #38bdf8; min-height: 48px; display: flex; align-items: center; justify-content: center; }
+
+    /* STOCK GRID */
+    .stock-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px; }
+    .stock-card { background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 18px; display: flex; flex-direction: column; justify-content: space-between; }
+    .stock-item-name { font-family: 'Outfit', sans-serif; font-size: 15px; font-weight: 800; margin-bottom: 4px; }
+    .stock-sec { font-size: 11px; color: #94a3b8; font-weight: 600; }
+    .stock-count { font-family: 'JetBrains Mono', monospace; font-size: 26px; font-weight: 900; color: #fff; margin: 10px 0; }
+    .stock-count.low { color: var(--rose); }
+
+    .stock-btn-row { display: flex; gap: 6px; }
+    .btn-qty { flex: 1; padding: 6px; border-radius: 8px; background: rgba(255,255,255,0.08); border: 1px solid var(--border); color: #fff; font-weight: 800; font-size: 12px; cursor: pointer; }
+    .btn-qty:hover { background: rgba(255,255,255,0.15); }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    
+    <div class="header">
+      <div class="brand">NORA <span>VOICE INVENTORY</span></div>
+      <a href="../dashboard/index.html" style="text-decoration:none; padding:8px 16px; border-radius:12px; background:rgba(255,255,255,0.05); color:#fff; font-size:12px; font-weight:700; border:1px solid var(--border);">➔ Volver al Dashboard</a>
+    </div>
+
+    <!-- NORA HERO -->
+    <div class="nora-box">
+      <div class="nora-avatar">🎙️</div>
+      <h1 class="nora-title">Carga de Mercadería por Voz</h1>
+      <p class="nora-desc">
+        Tocá el micrófono y dictale a Nora: <em>"Nora, entraron 15 botellas de Fernet, 50 panes de hamburguesa y 80 latas de cerveza"</em>. El stock se actualiza solo.
+      </p>
+
+      <button id="btn-voice" class="btn-mic" onclick="toggleVoiceInput()">
+        <span>🎤</span> <span id="btn-mic-text">Hablar con Nora</span>
+      </button>
+
+      <div class="transcript-box" id="transcript-box">
+        Presioná el botón y hablá para cargar inventario...
+      </div>
+    </div>
+
+    <!-- INVENTARIO EN VIVO -->
+    <div style="font-family:'Outfit',sans-serif; font-size:18px; font-weight:900; margin-top:10px;">
+      📦 Inventario en Tiempo Real (Boliche & Carribar)
+    </div>
+
+    <div class="stock-grid" id="stock-grid">
+      <!-- Generado dinámicamente -->
+    </div>
+
+  </div>
+
+  <script>
+    let inventory = [
+      { id: 'fernet', name: 'Fernet Branca (Botellas 750cc)', qty: 45, sector: 'Barra Boliche' },
+      { id: 'gin', name: 'Gin Gordon / Bombay', qty: 30, sector: 'Barra Boliche' },
+      { id: 'cerveza', name: 'Cerveza Lata (Cajones/Unid)', qty: 350, sector: 'Barra & Carribar' },
+      { id: 'burger_pan', name: 'Pan de Hamburguesa (Unid)', qty: 120, sector: 'Carribar Exterior' },
+      { id: 'medallones', name: 'Medallones de Carne 120g', qty: 100, sector: 'Carribar Exterior' },
+      { id: 'papas_kg', name: 'Papas Bastón (Bolsas kg)', qty: 80, sector: 'Carribar Exterior' }
+    ];
+
+    function renderStock() {
+      const grid = document.getElementById('stock-grid');
+      grid.innerHTML = inventory.map(item => `
+        <div class="stock-card">
+          <div>
+            <div class="stock-item-name">${item.name}</div>
+            <div class="stock-sec">${item.sector}</div>
+          </div>
+          <div class="stock-count ${item.qty < 20 ? 'low' : ''}">${item.qty}</div>
+          <div class="stock-btn-row">
+            <button class="btn-qty" onclick="changeQty('${item.id}', -10)">-10</button>
+            <button class="btn-qty" onclick="changeQty('${item.id}', 10)">+10</button>
+            <button class="btn-qty" onclick="changeQty('${item.id}', 50)">+50</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function changeQty(id, delta) {
+      const item = inventory.find(i => i.id === id);
+      if (item) {
+        item.qty = Math.max(0, item.qty + delta);
+        renderStock();
+      }
+    }
+
+    let isRecording = false;
+    function toggleVoiceInput() {
+      const btn = document.getElementById('btn-voice');
+      const textEl = document.getElementById('btn-mic-text');
+      const trans = document.getElementById('transcript-box');
+
+      if (!isRecording) {
+        isRecording = true;
+        btn.classList.add('recording');
+        textEl.innerText = 'Escuchando a Nora... (Hablale)';
+        trans.innerText = '🎙️ "Nora, cargá 20 botellas de fernet y 50 panes de hamburguesa..."';
+
+        // Simular procesamiento de lenguaje natural en 3 segundos
+        setTimeout(() => {
+          trans.innerText = '✅ Nora procesó: "+20 Fernet Branca" y "+50 Pan de Hamburguesa"';
+          changeQty('fernet', 20);
+          changeQty('burger_pan', 50);
+          btn.classList.remove('recording');
+          textEl.innerText = 'Hablar con Nora';
+          isRecording = false;
+          alert('🎙️ Nora IA actualizó el stock con éxito: +20 Fernet Branca y +50 Panes de Hamburguesa.');
+        }, 3000);
+      }
+    }
+
+    renderStock();
+  </script>
+</body>
+</html>
