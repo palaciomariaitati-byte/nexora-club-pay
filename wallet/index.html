@@ -431,10 +431,46 @@
       document.getElementById('pay-confirm-modal').classList.remove('active');
     }
 
-    function confirmarPagoCliente() {
+    async function confirmarPagoCliente() {
       const monto = Number(document.getElementById('input-pay-amount').value);
       if (monto <= 0) return;
 
+      // Intentar débito atómico contra el backend local si está online
+      try {
+        const res = await fetch('/api/pos/cobro-qr', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            codigoQr: walletData.id,
+            total: monto,
+            puntoVentaId: selectedPuesto.toLowerCase().includes('carribar') ? 'carribar_exterior' : 'barra_principal'
+          })
+        });
+        const data = await res.json();
+        if (data.success) {
+          walletData.saldo = data.saldoNuevo;
+          walletData.historial.unshift({
+            desc: 'Pago directo en ' + selectedPuesto,
+            time: 'Recién',
+            monto: -monto,
+            positivo: false
+          });
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(walletData));
+
+          renderWallet();
+          closePayModal();
+          playBeep();
+          showToast('✅ ¡Pago de $' + monto.toLocaleString('es-AR') + ' confirmado con éxito en ' + selectedPuesto + '!');
+          return;
+        } else if (data.error && data.error.includes('Saldo insuficiente')) {
+          alert('❌ ' + data.error);
+          return;
+        }
+      } catch(e) {
+        console.warn('Backend SQLite no disponible, usando fallback local:', e);
+      }
+
+      // Fallback Local
       if (walletData.saldo < monto) {
         alert('❌ Saldo insuficiente en tu Alcancía. Tu saldo es $' + walletData.saldo.toLocaleString('es-AR'));
         return;

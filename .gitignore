@@ -1,3 +1,18 @@
+# Dependencias
 node_modules/
-.DS_Store
+package-lock.json
+npm-debug.log*
+
+# Datos persistentes soberanos (NUNCA SOBREESCRIBIR EN ACTUALIZACIONES)
+data/
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+logs/
 *.log
+
+# Entorno y archivos de sistema
+.env
+.env.local
+.DS_Store
+Thumbs.db

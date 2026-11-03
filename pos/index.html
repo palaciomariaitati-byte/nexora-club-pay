@@ -464,15 +464,60 @@
     }
 
     // =========================================================================
-    // DÉBITO Y COBRO ATÓMICO
+    // DÉBITO Y COBRO ATÓMICO (Híbrido: SQLite Local Backend + Fallback LocalStorage)
     // =========================================================================
-    function procesarCobroDirecto() {
+    async function procesarCobroDirecto() {
       const idRaw = document.getElementById('client-id').value.trim().replace('#', '');
       let total = 0;
       cart.forEach(i => total += (i.price * i.qty));
 
       if (total <= 0) return;
 
+      const fullQrCode = idRaw.startsWith('NEX-') ? idRaw : 'NEX-CLUB-' + idRaw;
+
+      // Intentar primero débito atómico contra el Microservidor SQLite Local (/api/pos/cobro-qr)
+      try {
+        const response = await fetch('/api/pos/cobro-qr', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            codigoQr: fullQrCode,
+            total: total,
+            puntoVentaId: currentSector === 'boliche' ? 'barra_principal' : 'carribar_exterior',
+            items: cart
+          })
+        });
+
+        const data = await response.json();
+        if (data.success) {
+          document.getElementById('pop-amount').innerText = '$' + total.toLocaleString('es-AR');
+          document.getElementById('pop-client').innerText = 'Debitado de ' + data.codigoQr + ' (' + data.titular + ')';
+          document.getElementById('pop-new-balance').innerText = 'Nuevo Saldo Disponible: $' + data.saldoNuevo.toLocaleString('es-AR');
+          document.getElementById('success-pop').classList.add('active');
+
+          playBeep();
+
+          // Trigger opcional: Enviar comanda térmica a cocina si requiere plancha/elaboración
+          if (data.requiereCocina && data.comandaTicket) {
+            console.log('📋 COMANDA TÉRMICA GENERADA PARA CARRIBAR:', data.comandaTicket);
+            // Simular o disparar impresión local silenciosa de comanda
+            try {
+              window.dispatchEvent(new CustomEvent('comanda_termica_impresa', { detail: data.comandaTicket }));
+            } catch(e) {}
+          }
+
+          clearCart();
+          return;
+        } else if (response.status === 400 && data.error) {
+          alert('❌ ' + data.error);
+          return;
+        }
+      } catch (netErr) {
+        // En caso de estar abierto el archivo HTML de forma aislada sin servidor Express
+        console.warn('Backend SQLite no disponible, usando almacenamiento local de contingencia:', netErr);
+      }
+
+      // Fallback a LocalStorage si opera sin servidor backend levantado
       const WALLET_KEY = 'nexora_club_wallet_v1';
       let wallet = { saldo: 15000, nombre: 'Lucas Benítez', historial: [] };
       const stored = localStorage.getItem(WALLET_KEY);
